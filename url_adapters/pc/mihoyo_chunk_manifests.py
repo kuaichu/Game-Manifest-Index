@@ -158,16 +158,17 @@ def collect(game_id: str, timeout: int = 30) -> MihoyoChunkCollection:
         "game_ids[]": GAME_IDENTITIES[game_id][0],
     })
     try:
-        branches_payload = json.loads(read_small(branches_url, timeout))
-    except json.JSONDecodeError as error:
+        # read_small preserves response bytes as Latin-1; let JSON decode them.
+        branches_payload = json.loads(read_small(branches_url, timeout).encode("latin-1"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as error:
         raise AdapterError("getGameBranches 返回了无效 JSON") from error
     _object(branches_payload, "getGameBranches 响应")
     _retcode(branches_payload, "getGameBranches")
     branch = _find_branches(_data(branches_payload), game_id)
     build_url = _build_url(branch["branch"], branch["package_id"], branch["password"], branch["tag"])
     try:
-        build_payload = json.loads(read_small(build_url, timeout))
-    except json.JSONDecodeError as error:
+        build_payload = json.loads(read_small(build_url, timeout).encode("latin-1"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as error:
         raise AdapterError("getBuild 返回了无效 JSON") from error
     _object(build_payload, "getBuild 响应")
     _retcode(build_payload, "getBuild")
