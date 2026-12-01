@@ -15,11 +15,13 @@ import urllib.parse
 import urllib.request
 from collections.abc import Mapping
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 import certifi
 
 from backend.catalog_registry import GAME_CATALOG
+from backend.telegram_archive import build_archive_messages
 
 
 LOGGER = logging.getLogger(__name__)
@@ -29,6 +31,7 @@ MAX_MESSAGE_LENGTH = 3900
 MAX_DETAIL_LINES = 12
 MAX_SEND_ATTEMPTS = 3
 MAX_RETRY_DELAY_SECONDS = 3
+ARCHIVE_SEND_INTERVAL_SECONDS = 3.1
 GAME_NAMES = {game_id: name for game_id, name, _sub_name in GAME_CATALOG}
 
 
@@ -238,8 +241,11 @@ def _retry_delay(error: Exception, attempt: int) -> float | None:
     return None
 
 
-def _send_one(token: str, chat_id: str, text: str) -> int | None:
-    body = urllib.parse.urlencode({"chat_id": chat_id, "text": text}).encode("utf-8")
+def _send_one(token: str, chat_id: str, text: str, *, html: bool = False) -> int | None:
+    fields = {"chat_id": chat_id, "text": text}
+    if html:
+        fields.update({"parse_mode": "HTML", "link_preview_options": json.dumps({"is_disabled": True})})
+    body = urllib.parse.urlencode(fields).encode("utf-8")
     request = urllib.request.Request(
         API_URL.format(token=token, method="sendMessage"),
         data=body,
@@ -269,6 +275,7 @@ def _send_one(token: str, chat_id: str, text: str) -> int | None:
 def notify_operation(
     result: Mapping[str, Any], *, started_at: object, finished_at: object,
     scheduled: bool, status: str = "finished", environ: Mapping[str, str] | None = None,
+    data_root: Path | None = None,
 ) -> list[dict[str, Any]]:
     """Send new-version updates; missing configuration and failures are non-fatal."""
     text, _delete_after = build_message(
@@ -283,15 +290,30 @@ def notify_operation(
     if not token or not chat_ids:
         return []
 
+    details: list[str] = []
+    if data_root is not None:
+        try:
+            details = build_archive_messages(result, Path(data_root))
+        except Exception:  # malformed archive data must not suppress the existing summary
+            LOGGER.warning("Telegram archive preparation failed: archive_error")
+
     results: list[dict[str, Any]] = []
     for chat_id in chat_ids:
+        ok = True
         try:
             _send_one(token, chat_id, text)
         except Exception:  # noqa: BLE001 - never log token-bearing request/exception text
             LOGGER.warning("Telegram notification failed for configured target: request_error")
-            results.append({"chat_id": chat_id, "ok": False})
-        else:
-            results.append({"chat_id": chat_id, "ok": True})
+            ok = False
+        for detail in details:
+            # Keep consecutive summary/detail messages within Telegram's group rate.
+            time.sleep(ARCHIVE_SEND_INTERVAL_SECONDS)
+            try:
+                _send_one(token, chat_id, detail, html=True)
+            except Exception:
+                LOGGER.warning("Telegram archive notification failed for configured target: request_error")
+                ok = False
+        results.append({"chat_id": chat_id, "ok": ok})
     return results
 
 

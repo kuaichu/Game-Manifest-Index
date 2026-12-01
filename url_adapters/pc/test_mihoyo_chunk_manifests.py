@@ -1,6 +1,7 @@
 import json
 import hashlib
 import os
+import subprocess
 import tempfile
 import time
 import unittest
@@ -125,10 +126,31 @@ class ChunkCollectionTests(unittest.TestCase):
             self.assertNotIn(SECRET, repr(result))
             self.assertEqual(result.source_url, chunks.BUILD_URL)
 
+    def test_collect_and_organize_preserve_utf8_metadata_from_curl(self):
+        category_name = "中文语音 🎙"
+        branches, build = responses(manifests=[{**manifest("zh-cn"), "category_name": category_name}])
+        diff_tag = "5.4.0 中文"
+        branches["data"]["game_branches"][0]["main"]["diff_tags"] = [diff_tag]
+        replies = [
+            subprocess.CompletedProcess(
+                ["curl"], 0, stdout=json.dumps(payload, ensure_ascii=False).encode("utf-8"), stderr=b""
+            )
+            for payload in (branches, build)
+        ]
+        with patch("url_adapters.common.subprocess.run", side_effect=replies):
+            result = chunks.collect("hk4e")
+        self.assertEqual(result.diff_tags, [diff_tag])
+        self.assertEqual(result.manifests[0]["category_name"], category_name)
+        item = chunks.organize(result)["manifests"][0]
+        self.assertEqual(item["category"], {"id": 7, "name": category_name})
+        self.assertEqual((item["component"], item["language"]), ("voice", "zh-cn"))
+
     def test_collect_rejects_invalid_json_response_and_build_shape(self):
         branches, build = responses()
         cases = [(["{"], "getGameBranches"),
                  ([json.dumps(branches), "{"], "getBuild"),
+                 (['"\xff"'], "getGameBranches"),
+                 ([json.dumps(branches), '"\xff"'], "getBuild"),
                  ([json.dumps({"retcode": None, "data": {}})], "retcode"),
                  ([json.dumps({"retcode": 0})], "data"),
                  ([json.dumps({"retcode": 0, "data": []})], "data")]
