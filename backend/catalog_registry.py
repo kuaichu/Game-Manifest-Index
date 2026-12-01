@@ -24,6 +24,7 @@ GAME_CATALOG: tuple[tuple[str, str, str], ...] = (
     ("tof", "幻塔", "Tower of Fantasy"),
     ("p5x", "女神异闻录：夜幕魅影", "Persona 5: The Phantom X"),
     ("azurpromilia", "蓝色星原：旅谣", "Azur Promilia"),
+    ("hyg", "星布谷地", "Petit Planet"),
 )
 GAME_IDS: frozenset[str] = frozenset(item[0] for item in GAME_CATALOG)
 
@@ -51,6 +52,7 @@ OFFICIAL_SOPHON_HOSTS: frozenset[str] = frozenset(
         "autopatchcn.bhsr.com",
         "autopatchcn.juequling.com",
         "autopatchcn.bh3.com",
+        "autopatchcn.hygxbgd.com",
     }
 )
 
