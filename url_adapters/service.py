@@ -65,6 +65,7 @@ for _game_id in ("tof", "p5x", "nte"):
 for _game_id in ("arknights", "endfield"):
     PC_DISCOVERERS[_game_id] = (("packages", hypergryph_game_packages.discover),)
 PC_DISCOVERERS["azurpromilia"] = (("packages", pc_manjuu_azurpromilia.discover),)
+PC_DISCOVERERS["hyg"] = (("chunks", mihoyo_chunk_manifests.discover),)
 
 _PC_IDENTITIES = {
     "hk4e": ("mihoyo", "hk4e-pc"), "hkrpg": ("mihoyo", "hkrpg-pc"),
@@ -73,6 +74,7 @@ _PC_IDENTITIES = {
     "p5x": ("perfectworld", "p5x-pc"), "nte": ("perfectworld", "nte-pc"),
     "arknights": ("hypergryph", "arknights-pc"), "endfield": ("hypergryph", "endfield-pc"),
     "azurpromilia": ("manjuu", "azurpromilia-pc"),
+    "hyg": ("mihoyo", "hyg-pc"),
 }
 
 

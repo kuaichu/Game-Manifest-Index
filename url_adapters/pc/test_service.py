@@ -3,6 +3,7 @@ import os
 import tempfile
 import threading
 import unittest
+import time
 from pathlib import Path
 from unittest.mock import patch
 
@@ -12,6 +13,20 @@ from url_adapters.service import PC_DISCOVERERS, _discover_pc_one, discover_game
 
 
 class PCDiscoveryServiceTests(unittest.TestCase):
+    def setUp(self):
+        sender = patch("backend.telegram_notify._send_one", side_effect=AssertionError("unit tests must not send Telegram"))
+        self.telegram_send = sender.start()
+        notifier = patch("backend.admin_operations.notify_operation")
+        self.notify_operation = notifier.start()
+        self.operation_managers = []
+        def cleanup():
+            for manager in self.operation_managers:
+                if not manager.shutdown():
+                    self.fail("operation worker still running; notification mocks retained")
+            notifier.stop()
+            sender.stop()
+        self.addCleanup(cleanup)
+
     IDENTITIES = {
         "hk4e": ("mihoyo", "hk4e-pc"),
         "hkrpg": ("mihoyo", "hkrpg-pc"),
@@ -24,6 +39,7 @@ class PCDiscoveryServiceTests(unittest.TestCase):
         "arknights": ("hypergryph", "arknights-pc"),
         "endfield": ("hypergryph", "endfield-pc"),
         "azurpromilia": ("manjuu", "azurpromilia-pc"),
+        "hyg": ("mihoyo", "hyg-pc"),
     }
 
     @classmethod
@@ -94,7 +110,7 @@ class PCDiscoveryServiceTests(unittest.TestCase):
         return path
 
     def test_registry_includes_both_official_hypergryph_pc_collectors(self):
-        expected = {"hk4e", "hkrpg", "nap", "bh3", "wuwa", "tof", "p5x", "nte", "arknights", "endfield", "azurpromilia"}
+        expected = {"hk4e", "hkrpg", "nap", "bh3", "wuwa", "tof", "p5x", "nte", "arknights", "endfield", "azurpromilia", "hyg"}
         self.assertEqual(set(PC_DISCOVERERS), expected)
         for game_id, stages in PC_DISCOVERERS.items():
             names = [name for name, _ in stages]
@@ -104,12 +120,70 @@ class PCDiscoveryServiceTests(unittest.TestCase):
                 if game_id in {"hk4e", "hkrpg", "nap", "bh3"}
                 else ["manifests"]
                 if game_id == "wuwa"
+                else ["chunks"]
+                if game_id == "hyg"
                 else ["packages"],
             )
             for _, discoverer in stages:
                 self.assertNotIn("old", discoverer.__module__)
                 self.assertNotIn("legacy", discoverer.__module__)
-        self.assertEqual(discovery_task_count(list(PC_DISCOVERERS), "pc"), 11)
+        self.assertEqual(discovery_task_count(list(PC_DISCOVERERS), "pc"), 12)
+
+    def test_hyg_collects_chunks_without_calling_empty_package_endpoint(self):
+        from url_adapters.pc import mihoyo_chunk_manifests, mihoyo_game_packages
+        from url_adapters.pc.test_mihoyo_chunk_manifests import MANIFEST_BYTES, responses
+
+        branches, build = responses("hyg", tag="1.0.0")
+        with tempfile.TemporaryDirectory() as directory, patch.object(
+            mihoyo_chunk_manifests, "read_small", side_effect=[json.dumps(branches), json.dumps(build)]
+        ), patch("backend.manifest_readers.HttpUpstream.get_bytes", return_value=(MANIFEST_BYTES, {})) as manifests, patch.object(
+            mihoyo_game_packages, "read_small", side_effect=AssertionError("packages must not run")
+        ) as packages:
+            result = discover_games(["hyg"], Path(directory), timeout=3, workers=1, scope="pc")
+        item = result["items"][0]
+        self.assertTrue(item["ok"], item)
+        self.assertEqual([stage["name"] for stage in item["stages"]], ["chunks"])
+        packages.assert_not_called()
+        manifests.assert_called_once()
+
+    def test_scheduled_hyg_discovery_enqueues_new_manifest_urls(self):
+        from backend.admin_operations import OperationManager
+        from backend.admin_state import AdminStateStore
+        from probe_adapters.common import ProbeObservation
+        from url_adapters.pc import mihoyo_chunk_manifests
+        from url_adapters.pc.test_mihoyo_chunk_manifests import MANIFEST_BYTES, hyg_manifest, responses
+
+        branches, build = responses("hyg", tag="1.0.0", manifests=[hyg_manifest(language, str(i)) for i, language in enumerate(("game", "zh-cn", "en-us", "ja-jp", "ko-kr"))])
+        self.assertEqual(branches["data"]["game_branches"][0]["game"], {"id": "ERYDdvf0w8", "biz": "hyg_cn"})
+        self.assertEqual(branches["data"]["game_branches"][0]["main"]["diff_tags"], [])
+        def observation(url, timeout):
+            return ProbeObservation(206, {"content-range": f"bytes 0-3/{len(MANIFEST_BYTES)}"}, url, MANIFEST_BYTES[:4])
+        with tempfile.TemporaryDirectory() as directory, patch.object(
+            mihoyo_chunk_manifests, "read_small", side_effect=[json.dumps(branches), json.dumps(build)]
+        ), patch("backend.manifest_readers.HttpUpstream.get_bytes", return_value=(MANIFEST_BYTES, {})), patch(
+            "probe_adapters.service.probe_url", side_effect=observation
+        ):
+            root = Path(directory)
+            manager = OperationManager(AdminStateStore(root / "state"), root / "data")
+            self.operation_managers.append(manager)
+            try:
+                manager.start(["discover", "probe"], ["hyg"], "pc", 3, 1, scheduled_mode="normal")
+                for _ in range(300):
+                    result = manager.latest()
+                    if result["status"] not in {"running", "cancelling"}:
+                        break
+                    time.sleep(0.01)
+                else:
+                    self.fail("scheduled discovery did not finish")
+            finally:
+                self.assertTrue(manager.shutdown())
+        self.assertEqual(result["result"]["discover"]["succeeded"], 1, result)
+        self.assertEqual(result["result"]["probe"]["selected"], 5, result)
+        self.assertEqual(result["result"]["probe"]["available"], 5, result)
+        self.notify_operation.assert_called_once()
+        payload = self.notify_operation.call_args.args[0]
+        self.assertEqual({item["version"] for item in payload["discover"]["items"]}, {"1.0.0"})
+        self.telegram_send.assert_not_called()
 
     def test_mihoyo_same_version_stages_preserve_artifacts_and_references(self):
         calls = []
