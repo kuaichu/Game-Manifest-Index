@@ -6,6 +6,7 @@ import io
 import ssl
 import urllib.error
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from backend import telegram_notify
@@ -43,6 +44,68 @@ class TelegramNotifyTests(unittest.TestCase):
         transport = patch.object(telegram_notify.urllib.request, "urlopen", side_effect=AssertionError("unexpected HTTP"))
         transport.start()
         self.addCleanup(transport.stop)
+
+    def test_archive_details_follow_summary_with_html_and_no_previews(self):
+        result = _result(updates=[_update()])
+        root = Path("archive-data")
+        with patch.object(telegram_notify, "build_archive_messages", return_value=["<b>档案</b>", "<code>build</code>"]) as build, patch.object(
+            telegram_notify.urllib.request, "urlopen",
+            side_effect=lambda *a, **kw: _Response(b'{"ok":true,"result":{"message_id":42}}'),
+        ) as transport, patch.object(telegram_notify.time, "sleep") as sleep:
+            sent = telegram_notify.notify_operation(
+                result, started_at="", finished_at="", scheduled=True, data_root=root,
+                environ={"GMI_TELEGRAM_BOT_TOKEN": "secret", "GMI_TELEGRAM_CHAT_ID": "-1,-2"},
+            )
+        build.assert_called_once_with(result, root)
+        self.assertEqual(sent, [{"chat_id": "-1", "ok": True}, {"chat_id": "-2", "ok": True}])
+        bodies = [urllib.parse.parse_qs(call.args[0].data.decode("utf-8")) for call in transport.call_args_list]
+        self.assertEqual(len(bodies), 6)
+        for offset in (0, 3):
+            self.assertNotIn("parse_mode", bodies[offset])
+            self.assertIn("GMI 资源巡检", bodies[offset]["text"][0])
+            self.assertEqual(bodies[offset + 1]["text"], ["<b>档案</b>"])
+            self.assertEqual(bodies[offset + 2]["text"], ["<code>build</code>"])
+            self.assertEqual(bodies[offset + 1]["parse_mode"], ["HTML"])
+            self.assertEqual(bodies[offset + 1]["link_preview_options"], ['{"is_disabled": true}'])
+        self.assertEqual(sleep.call_count, 4)
+
+    def test_archive_preparation_failure_keeps_summary_and_hides_error(self):
+        with patch.object(telegram_notify, "build_archive_messages", side_effect=ValueError("secret/path")), patch.object(
+            telegram_notify, "_send_one",
+        ) as send, self.assertLogs(telegram_notify.LOGGER) as logs:
+            sent = telegram_notify.notify_operation(
+                _result(updates=[_update()]), started_at="", finished_at="", scheduled=True,
+                data_root=Path("archive-data"),
+                environ={"GMI_TELEGRAM_BOT_TOKEN": "secret", "GMI_TELEGRAM_CHAT_ID": "-1"},
+            )
+        self.assertEqual(sent, [{"chat_id": "-1", "ok": True}])
+        send.assert_called_once()
+        self.assertNotIn("secret", str(logs.output))
+
+    def test_archive_send_failure_does_not_stop_other_messages_or_targets(self):
+        with patch.object(telegram_notify, "build_archive_messages", return_value=["<b>档案</b>"]), patch.object(
+            telegram_notify, "_send_one", side_effect=[42, OSError("secret/path"), 43, 44],
+        ) as send, patch.object(telegram_notify.time, "sleep"), self.assertLogs(telegram_notify.LOGGER) as logs:
+            sent = telegram_notify.notify_operation(
+                _result(updates=[_update()]), started_at="", finished_at="", scheduled=True,
+                data_root=Path("archive-data"),
+                environ={"GMI_TELEGRAM_BOT_TOKEN": "secret", "GMI_TELEGRAM_CHAT_ID": "-1,-2"},
+            )
+        self.assertEqual(sent, [{"chat_id": "-1", "ok": False}, {"chat_id": "-2", "ok": True}])
+        self.assertEqual(send.call_count, 4)
+        self.assertNotIn("secret", str(logs.output))
+
+    def test_archive_data_is_not_read_without_configuration_or_updates(self):
+        with patch.object(telegram_notify, "build_archive_messages") as build:
+            for result, environ in (
+                (_result(updates=[_update()]), {}),
+                (_result(), {"GMI_TELEGRAM_BOT_TOKEN": "secret", "GMI_TELEGRAM_CHAT_ID": "-1"}),
+            ):
+                self.assertEqual(telegram_notify.notify_operation(
+                    result, started_at="", finished_at="", scheduled=True,
+                    data_root=Path("archive-data"), environ=environ,
+                ), [])
+            build.assert_not_called()
 
     def test_multi_update_message_uses_names_previous_versions_and_stats(self):
         text, delete_after = telegram_notify.build_message(

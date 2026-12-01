@@ -586,7 +586,7 @@ class OperationManager:
             notification = deepcopy({"discover": notification_discover, "probe": result.get("probe")})
             started_at, finished_at = self._job["started_at"], self._job["finished_at"]
         try:
-            notify_operation(notification, started_at=started_at, finished_at=finished_at, scheduled=scheduled_mode is not None, status=status)
+            notify_operation(notification, started_at=started_at, finished_at=finished_at, scheduled=scheduled_mode is not None, status=status, data_root=self.data_root)
         except Exception:  # notification must not change persisted job state or expose credentials
             LOGGER.warning("Telegram notification failed: request_error")
 

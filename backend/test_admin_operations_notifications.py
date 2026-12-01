@@ -48,6 +48,7 @@ class OperationNotificationTests(unittest.TestCase):
             self.assertTrue(notified.wait(2), "operation did not finish")
             self.assertTrue(manager.shutdown(2))
         self.assertEqual(notify.call_count, 1)
+        self.assertEqual(notify.call_args.kwargs["data_root"], self.data)
         return notify.call_args
 
     def test_previous_version_is_snapshot_and_api_projection_is_unchanged(self):
