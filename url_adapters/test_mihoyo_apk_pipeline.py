@@ -20,6 +20,7 @@ MIHOYO_GAMES = (
     ("hk4e", "MiHoYo official Android download_porter"),
     ("hkrpg", "MiHoYo official Android download_porter"),
     ("nap", "MiHoYo official Android download_porter"),
+    ("hyg", "MiHoYo official Android download_porter"),
     ("bh3", "MiHoYo official BH3 Android download_porter"),
     ("bh2", "MiHoYo official BH2 Android download page"),
 )
@@ -82,6 +83,29 @@ def _legacy_organize_mihoyo_reference(collection: MihoyoApkCollection) -> dict:
 
 
 class MihoyoPipelineTests(unittest.TestCase):
+    def test_hyg_registered_discovery_follows_official_redirect_and_probes_apk(self):
+        from url_adapters.service import discover_games
+
+        source = "https://act-api-takumi.mihoyo.com/event/download_porter/link/hyg_cn/official/android_default"
+        apk = "https://autopatchcn.hygxbgd.com/download/client/android/20261120120636_test/ydmihoyo/PetitPlanet_1.0.0.apk"
+        headers = {"content-range": "bytes 0-15/587637256"}
+        observation = (206, headers, apk, b"PK\x03\x04" + b"\0" * 12)
+        with tempfile.TemporaryDirectory() as directory, patch(
+            "probe_adapters.service.probe_url", return_value=observation,
+        ) as transport:
+            result = discover_games(["hyg"], Path(directory), timeout=3, workers=1)
+            self.assertEqual(result["succeeded"], 1, result)
+            path = Path(result["items"][0]["path"])
+            output = json.loads(path.read_text(encoding="utf-8"))
+        transport.assert_called_once_with(source, 3)
+        validate_v2_record(output)
+        self.assertEqual((output["game_id"], output["platform"], output["version"]), ("hyg", "android", "1.0.0"))
+        self.assertEqual(output["provenance"]["source_url"], source)
+        self.assertEqual(output["artifacts"][0]["size"], 587637256)
+        candidate = output["artifacts"][0]["urls"][0]
+        self.assertEqual(candidate["url"], apk)
+        self.assertEqual(candidate["current"]["state"], "available")
+
     def test_organizer_emits_canonical_official_record(self):
         output = organize_apk(MihoyoApkCollection("https://official.example.test/hk4e", record()))
         validate_v2_record(output)

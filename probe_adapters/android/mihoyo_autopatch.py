@@ -6,6 +6,7 @@ GAME_HOSTS = {
     "hk4e": "autopatchcn.yuanshen.com",
     "hkrpg": "autopatchcn.bhsr.com",
     "nap": "autopatchcn.juequling.com",
+    "hyg": "autopatchcn.hygxbgd.com",
 }
 
 

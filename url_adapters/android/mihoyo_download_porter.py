@@ -1,4 +1,4 @@
-"""MiHoYo download_porter adapter shared by Genshin, HSR and ZZZ."""
+"""Shared MiHoYo official Android download_porter adapter."""
 
 import argparse
 from pathlib import Path
@@ -12,7 +12,7 @@ from url_adapters.android.mihoyo_apk_organizer import (
 )
 
 
-GAMES = ("hk4e", "hkrpg", "nap")
+GAMES = ("hk4e", "hkrpg", "nap", "hyg")
 
 
 def collect(
