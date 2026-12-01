@@ -9,6 +9,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
+from backend.artifact_roles import is_sophon_manifest_resource
 from backend.catalog_admin import configured_nondefault_pc_domains, is_configured_nondefault_pc_domain
 from backend.domain_registry import is_nondefault_pc_domain, nondefault_pc_domains
 from backend.fs_safety import (
@@ -114,7 +115,8 @@ def index_entry(record: Mapping[str, Any], platform: str) -> dict[str, Any] | No
             full = [a for a in game if a.get("package_type") == "full"]
             chosen = full or [a for a in game if a.get("package_type") == "segment"]
         if not chosen:
-            chosen = [a for a in artifacts if isinstance(a, Mapping) and a.get("kind") == "resource"]
+            chosen = [a for a in artifacts if isinstance(a, Mapping) and a.get("kind") == "resource"
+                      and not is_sophon_manifest_resource(record, a)]
         if not chosen and not _has_browsable_reference(record):
             return None
     sizes = [a.get("size") for a in chosen]

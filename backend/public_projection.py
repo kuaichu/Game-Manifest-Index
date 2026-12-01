@@ -8,6 +8,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from backend.admin_probe import candidates as scheduled_probe_candidates
+from backend.artifact_roles import is_sophon_manifest_resource
 from backend.catalog_registry import AVAILABILITY_STATES
 from backend.indexes import version_key
 from backend.inventory_loader import DomainData, fail
@@ -396,6 +397,14 @@ def version_summary(record: dict[str, Any]) -> dict[str, Any]:
         for index, item in enumerate(record.get("artifacts", []))
         if isinstance(item, dict)
     ]
+    # Manifest sentinels have their own downloadable byte size and probe state,
+    # but do not describe the size or availability of the game payload.
+    payload_artifacts = [
+        public for raw, public in zip(
+            (item for item in record.get("artifacts", []) if isinstance(item, dict)), artifacts,
+        )
+        if not is_sophon_manifest_resource(record, raw)
+    ]
     has_chunk = any(
         isinstance(reference, dict) and reference.get("kind") == "chunk_manifest"
         for reference in record.get("references", [])
@@ -438,8 +447,8 @@ def version_summary(record: dict[str, Any]) -> dict[str, Any]:
         "revision_count": 1,
         "observed_at": record.get("file_time") if isinstance(record.get("file_time"), str) else None,
         "source_released_at": None,
-        "packed_size": sum(item["size"] for item in artifacts),
-        "unpacked_size": sum(item["attributes"].get("decompressed_size", 0) for item in artifacts),
+        "packed_size": sum(item["size"] for item in payload_artifacts),
+        "unpacked_size": sum(item["attributes"].get("decompressed_size", 0) for item in payload_artifacts),
         "artifact_count": len(artifacts),
         "artifact_kinds": kinds,
         "availability_states": states,
