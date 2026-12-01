@@ -33,12 +33,13 @@ from url_adapters.common import AdapterError
 Discoverer = Callable[[str, Path, int, str | None, int | None], Path]
 PCDiscoverer = Callable[[str, Path, int], Path]
 
-# Keep this registry deliberately explicit: these are the thirteen supported
+# Keep this registry deliberately explicit: these are the supported
 # Android games and each points at the adapter's canonical schema-v2 writer.
 DISCOVERERS: dict[str, Discoverer] = {
     "hk4e": mihoyo_download_porter.discover_v2,
     "hkrpg": mihoyo_download_porter.discover_v2,
     "nap": mihoyo_download_porter.discover_v2,
+    "hyg": mihoyo_download_porter.discover_v2,
     "bh3": mihoyo_bh3_download_porter.discover_v2,
     "bh2": mihoyo_bh2_download_page.discover_v2,
     "arknights": hypergryph_launcher_latest.discover_v2,
