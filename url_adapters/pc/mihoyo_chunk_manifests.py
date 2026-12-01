@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -12,11 +13,14 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 
-from backend.schema_v2 import validate_v2_record
+from backend.artifact_roles import SOPHON_MANIFEST_SOURCE_NAME
+from backend.catalog_registry import OFFICIAL_SOPHON_HOSTS
+from backend.schema_v2 import artifact_id, validate_v2_record
 from backend.storage_locks import DATA_LOCK, data_file_lock
-from backend.version_store import VersionStoreError, persist_v2_record
+from backend.version_store import VersionStoreError, persist_v2_record, read_existing_record, record_index_transaction
 from url_adapters.common import AdapterError, read_small
 from url_adapters.pc.mihoyo_package_organizer import GAME_IDENTITIES
+from probe_adapters.pc.mihoyo_sophon import ZSTD_MAGIC, matches as matches_manifest_url
 
 BRANCHES_URL = "https://hyp-api.mihoyo.com/hyp/hyp-connect/api/getGameBranches"
 BUILD_URL = "https://api-takumi.mihoyo.com/downloader/sophon_chunk/api/getBuild"
@@ -341,10 +345,77 @@ def _safe_directory(parent: Path, name: str) -> Path:
     return path
 
 
-def discover_collection(collection: MihoyoChunkCollection, output_root: Path) -> Path:
+def _manifest_artifacts(document: dict, record: dict, timeout: int) -> list[dict]:
+    """Represent actual compressed manifest files, never their expanded resources."""
+    from backend.manifest_readers import HttpUpstream, MAX_MANIFEST_BYTES, ManifestError, list_chunk_files
+
+    upstream = HttpUpstream(timeout=timeout)
+    artifacts = []
+    class DownloadedManifest:
+        def get_bytes(self, *args, **kwargs):
+            return body, headers
+
+    for item in document["manifests"]:
+        for field in ("manifest_download", "chunk_download"):
+            recipe = item[field]
+            if recipe["compression"] != 1 or recipe["encryption"] != 0:
+                raise AdapterError("星布谷地仅支持 compression=1/encryption=0 的官方 Sophon 清单")
+            parsed = urlsplit(recipe["url_prefix"])
+            try:
+                port = parsed.port
+            except ValueError as error:
+                raise AdapterError("星布谷地官方 recipe 端口无效") from error
+            if parsed.hostname != "autopatchcn.hygxbgd.com" or port not in (None, 443) or parsed.query or parsed.fragment or recipe["url_suffix"]:
+                raise AdapterError("星布谷地官方 recipe 仅支持已确认的无查询地址")
+        matching = item["matching_field"]
+        if re.fullmatch(r"[A-Za-z0-9_-]+", matching) is None:
+            raise AdapterError("matching_field 不是安全的逻辑分类")
+        manifest = item["manifest"]
+        recipe = item["manifest_download"]
+        url = recipe["url_prefix"].rstrip("/") + "/" + manifest["id"] + recipe["url_suffix"]
+        if not matches_manifest_url("mihoyo", "hyg", url):
+            raise AdapterError("不是已登记的星布谷地官方 Sophon manifest URL")
+        expected_size = manifest.get("compressed_size")
+        if type(expected_size) is not int or not 0 < expected_size <= MAX_MANIFEST_BYTES:
+            raise AdapterError("manifest compressed_size 缺失或超过清单大小上限")
+        try:
+            body, headers = upstream.get_bytes(
+                url, allowed_hosts=OFFICIAL_SOPHON_HOSTS,
+                max_bytes=MAX_MANIFEST_BYTES, expected_size=expected_size,
+            )
+        except ManifestError as error:
+            raise AdapterError("无法读取官方 Sophon 清单") from error
+        if len(body) != expected_size or not body.startswith(ZSTD_MAGIC):
+            raise AdapterError("官方 Sophon 清单大小或 zstd 格式不匹配")
+        try:
+            # Reuse the file reader's decompression, official protobuf checksum,
+            # protobuf and resource-stat validation without downloading twice.
+            list_chunk_files(document, manifest["id"], DownloadedManifest(), limit=1)
+        except ManifestError as error:
+            raise AdapterError("官方 Sophon 清单内容校验失败") from error
+        artifact = {
+            "kind": "resource", "component": "resource",
+            "name": f"sophon-manifests/{matching}/{manifest['id']}",
+            "size": len(body),
+            # The official checksum describes decompressed protobuf bytes.
+            "checksum": {"md5": hashlib.md5(body).hexdigest()},
+            "urls": [{"url": url, "provider": "mihoyo", "source_kind": "official", "priority": 0}],
+            "source": {"source_kind": "official_sync", "source_name": SOPHON_MANIFEST_SOURCE_NAME,
+                       "source_url": BUILD_URL},
+        }
+        artifact["artifact_id"] = artifact_id(artifact, record)
+        artifacts.append(artifact)
+    return artifacts
+
+
+def discover_collection(collection: MihoyoChunkCollection, output_root: Path, timeout: int = 30) -> Path:
     _validate_collection(collection)
+    if type(timeout) is not int or timeout < 1:
+        raise AdapterError("timeout 必须是正整数")
     document = organize(collection)
     record = _record(collection)
+    if collection.game_id == "hyg":
+        record["artifacts"] = _manifest_artifacts(document, record, timeout)
     validate_v2_record(record)
     root = Path(output_root)
     raw = json.dumps(document, ensure_ascii=False, indent=2) + "\n"
@@ -375,14 +446,33 @@ def discover_collection(collection: MihoyoChunkCollection, output_root: Path) ->
     except OSError as error:
         raise AdapterError("无法安全写入 chunk manifest") from error
     try:
-        record_path = persist_v2_record(record, root, preserve_artifacts=True, preserve_provenance=True)
+        if collection.game_id == "hyg":
+            with record_index_transaction(record, root) as record_path:
+                try:
+                    existing = read_existing_record(record_path)
+                except FileNotFoundError:
+                    existing = {}
+                if existing.get("schema_version") == 2:
+                    try:
+                        validate_v2_record(existing)
+                    except ValueError as error:
+                        raise VersionStoreError("已有 schema v2 记录无效") from error
+                    known_ids = {item["artifact_id"] for item in existing["artifacts"]}
+                    record["artifacts"] = existing["artifacts"] + [
+                        item for item in record["artifacts"] if item["artifact_id"] not in known_ids
+                    ]
+                record_path = persist_v2_record(
+                    record, root, preserve_url_current=True, preserve_provenance=True,
+                )
+        else:
+            record_path = persist_v2_record(record, root, preserve_artifacts=True, preserve_provenance=True)
     except (VersionStoreError, OSError) as error:
         raise AdapterError(str(error)) from error
     return record_path
 
 
 def discover(game_id: str, output_root: Path, timeout: int = 30) -> Path:
-    return discover_collection(collect(game_id, timeout), output_root)
+    return discover_collection(collect(game_id, timeout), output_root, timeout)
 
 
 __all__ = ["BRANCHES_URL", "BUILD_URL", "MihoyoChunkCollection", "collect", "organize", "discover_collection", "discover"]

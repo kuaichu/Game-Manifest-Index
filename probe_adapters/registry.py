@@ -25,6 +25,7 @@ from probe_adapters.pc import (
     manjuu_syncstation as pc_manjuu_syncstation,
     mihoyo_autopatch as pc_mihoyo_autopatch,
     mihoyo_bh3_cdn as pc_mihoyo_bh3_cdn,
+    mihoyo_sophon as pc_mihoyo_sophon,
     perfectworld_patcher,
 )
 
@@ -45,6 +46,7 @@ PC_ADAPTERS = (
     hypergryph_endfield,
     pc_mihoyo_autopatch,
     pc_mihoyo_bh3_cdn,
+    pc_mihoyo_sophon,
     kuro_cdn,
     perfectworld_patcher,
     pc_manjuu_syncstation,

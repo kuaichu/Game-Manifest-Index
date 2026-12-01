@@ -33,12 +33,13 @@ from url_adapters.common import AdapterError
 Discoverer = Callable[[str, Path, int, str | None, int | None], Path]
 PCDiscoverer = Callable[[str, Path, int], Path]
 
-# Keep this registry deliberately explicit: these are the thirteen supported
+# Keep this registry deliberately explicit: these are the supported
 # Android games and each points at the adapter's canonical schema-v2 writer.
 DISCOVERERS: dict[str, Discoverer] = {
     "hk4e": mihoyo_download_porter.discover_v2,
     "hkrpg": mihoyo_download_porter.discover_v2,
     "nap": mihoyo_download_porter.discover_v2,
+    "hyg": mihoyo_download_porter.discover_v2,
     "bh3": mihoyo_bh3_download_porter.discover_v2,
     "bh2": mihoyo_bh2_download_page.discover_v2,
     "arknights": hypergryph_launcher_latest.discover_v2,
@@ -64,6 +65,7 @@ for _game_id in ("tof", "p5x", "nte"):
 for _game_id in ("arknights", "endfield"):
     PC_DISCOVERERS[_game_id] = (("packages", hypergryph_game_packages.discover),)
 PC_DISCOVERERS["azurpromilia"] = (("packages", pc_manjuu_azurpromilia.discover),)
+PC_DISCOVERERS["hyg"] = (("chunks", mihoyo_chunk_manifests.discover),)
 
 _PC_IDENTITIES = {
     "hk4e": ("mihoyo", "hk4e-pc"), "hkrpg": ("mihoyo", "hkrpg-pc"),
@@ -72,6 +74,7 @@ _PC_IDENTITIES = {
     "p5x": ("perfectworld", "p5x-pc"), "nte": ("perfectworld", "nte-pc"),
     "arknights": ("hypergryph", "arknights-pc"), "endfield": ("hypergryph", "endfield-pc"),
     "azurpromilia": ("manjuu", "azurpromilia-pc"),
+    "hyg": ("mihoyo", "hyg-pc"),
 }
 
 

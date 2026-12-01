@@ -3,6 +3,7 @@
     "hk4e": "https://api-takumi.mihoyo.com/event/download_porter/link/ys_cn/official/android_default",
     "hkrpg": "https://api-takumi.mihoyo.com/event/download_porter/link/hkrpg_cn/official/android_default",
     "nap": "https://api-takumi.mihoyo.com/event/download_porter/link/nap_cn/official/android_default",
+    "hyg": "https://act-api-takumi.mihoyo.com/event/download_porter/link/hyg_cn/official/android_default",
     "bh3": "https://api-takumi.mihoyo.com/event/download_porter/link/bh3_cn/bh3/android_official",
     "bh2": "https://www.benghuai.com/download/latest"
   },
