@@ -19,16 +19,31 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-async function mount(selected: string[]) {
+async function mount(selected: string[], items = games, gameId = "hsr") {
   root = document.createElement("div");
   document.body.append(root);
-  app = createApp({ render: () => h(ArchiveGameSidebar, { games, gameId: "hsr", onSelectGame: (id: string) => selected.push(id) }) });
+  app = createApp({ render: () => h(ArchiveGameSidebar, { games: items, gameId, onSelectGame: (id: string) => selected.push(id) }) });
   app.mount(root);
   await nextTick();
   return root;
 }
 
 describe("ArchiveGameSidebar mobile drawer", () => {
+  it("shows Petit Planet with its icon in the Mihoyo group on desktop and mobile", async () => {
+    const planet: Game = {
+      id: "hyg", name: "星布谷地", sub_name: "Petit Planet", platform: "multi",
+      icon_source: "builtin:hyg", version_count: 1, latest_version: "1.0.0",
+    };
+    const el = await mount([], [planet], "hyg");
+    expect(el.querySelector(".publisher-header")?.textContent).toContain("米哈游");
+    expect(el.querySelector<HTMLImageElement>(".game-nav-item img")?.src).toContain("hyg.png");
+    expect(el.querySelector(".publisher-header")?.textContent).not.toContain("其他");
+    el.querySelector<HTMLButtonElement>(".mobile-game-trigger")!.click();
+    await nextTick();
+    expect(document.querySelector(".mobile-drawer-group h3")?.textContent).toContain("米哈游");
+    expect(document.querySelector<HTMLImageElement>(".mobile-drawer-game img")?.src).toContain("hyg.png");
+  });
+
   it("shows the current game and picks another one from the searchable drawer", async () => {
     const selected: string[] = [];
     const el = await mount(selected);
