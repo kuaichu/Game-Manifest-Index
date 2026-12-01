@@ -20,6 +20,7 @@ export const gameMeta: Record<string, GameMeta> = {
   hk4e: { publisher: "米哈游", releaseDate: "2020-09-28" },
   hkrpg: { publisher: "米哈游", releaseDate: "2023-04-26" },
   nap: { publisher: "米哈游", releaseDate: "2024-07-04" },
+  hyg: { publisher: "米哈游", releaseDate: "2026-12-04" },
   arknights: { publisher: "鹰角网络", releaseDate: "2019-05-01" },
   endfield: { publisher: "鹰角网络", releaseDate: "2026-01-22" },
   pns: { publisher: "库洛游戏", releaseDate: "2019-12-05" },
