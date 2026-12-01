@@ -21,6 +21,7 @@ GAME_IDENTITIES: Final = {
     "hkrpg": ("64kMb5iAWu", "hkrpg_cn"),
     "nap": ("x6znKlJ0xK", "nap_cn"),
     "bh3": ("osvnlOc0S8", "bh3_cn"),
+    "hyg": ("ERYDdvf0w8", "hyg_cn"),
 }
 
 _ARCHIVE_NAME = re.compile(r"\.(?:zip|7z)$", re.IGNORECASE)
