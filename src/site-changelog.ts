@@ -12,6 +12,12 @@ export interface SiteChangelogDay {
 
 export const siteChangelog: SiteChangelogEntry[] = [
   {
+    id: "2026-12-01-hyg-auto-sync",
+    date: "2026-12-01",
+    title: "新增《星布谷地》Android 与 PC 自动收录",
+    body: "《星布谷地》国服 Android 安装包与 PC 资源现已接入官方渠道自动发现收录，发现新版本时会自动同步更新。PC 支持查看游戏本体及中、英、日、韩语音的文件列表；链接检测覆盖 Android 安装包与 PC 资源清单。",
+  },
+  {
     id: "2026-11-25-azurpromilia-auto-sync",
     date: "2026-11-25",
     title: "新增《蓝色星原：旅谣》PC 与 Android 自动收录",
