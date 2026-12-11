@@ -72,7 +72,7 @@ it("includes archived games and filters vendors without inventing an Android sou
     const ids = () => Array.from(modal.querySelectorAll(".game-id-tag"), (item) => item.textContent);
     expect(ids().sort()).toEqual([
       "abc", "arknights", "azurpromilia", "bh2", "bh3", "endfield", "hk4e",
-      "hkrpg", "nap", "nte", "p5x", "pns", "tof", "wuwa",
+      "hkrpg", "nap", "nte", "p5x", "pns", "silverpalace", "tof", "wuwa",
     ]);
     for (const tab of Array.from(modal.querySelectorAll<HTMLButtonElement>(".filter-tab"))) {
       tab.click();
@@ -80,7 +80,7 @@ it("includes archived games and filters vendors without inventing an Android sou
       const count = Number(tab.textContent!.match(/\((\d+)\)/)![1]);
       expect(ids()).toHaveLength(count);
     }
-    expect(ids()).toEqual(["azurpromilia"]);
+    expect(ids()).toEqual(["silverpalace"]);
     modal.querySelector<HTMLButtonElement>(".filter-tab")!.click();
     await nextTick();
     const search = modal.querySelector<HTMLInputElement>('input[type="search"]')!;

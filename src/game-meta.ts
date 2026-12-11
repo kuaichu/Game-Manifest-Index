@@ -31,6 +31,7 @@ export const gameMeta: Record<string, GameMeta> = {
   // App Store currently exposes a future placeholder release date for the beta listing.
   // Keep the confirmed publisher while sorting this title after dated releases.
   azurpromilia: { publisher: "蛮啾网络", releaseDate: "9999-12-31" },
+  silverpalace: { publisher: "乐元素", releaseDate: "9999-12-31" },
 };
 
 export interface PublisherGroup {

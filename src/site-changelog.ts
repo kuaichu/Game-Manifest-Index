@@ -12,6 +12,12 @@ export interface SiteChangelogDay {
 
 export const siteChangelog: SiteChangelogEntry[] = [
   {
+    id: "2026-12-11-silverpalace-auto-sync",
+    date: "2026-12-11",
+    title: "新增《白银之城》Android 与 PC 自动收录",
+    body: "《白银之城》国服 Android 安装包与 PC 完整包分卷、散文件清单现已接入乐元素官方渠道自动发现收录，并支持链接可用性检测；发现新版本时会自动同步更新。PC 支持浏览与下载完整包分卷及单文件列表。",
+  },
+  {
     id: "2026-12-01-hyg-auto-sync",
     date: "2026-12-01",
     title: "新增《星布谷地》Android 与 PC 自动收录",

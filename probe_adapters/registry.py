@@ -6,6 +6,7 @@ from types import ModuleType
 from urllib.parse import urlsplit
 
 from probe_adapters.android import (
+    happyelements_silverpalace,
     hypergryph_arknights_hycdn,
     hypergryph_endfield_hycdn,
     kuro_pns_txcdn,
@@ -19,6 +20,7 @@ from probe_adapters.android import (
 )
 from probe_adapters.common import ProbeError
 from probe_adapters.pc import (
+    happyelements_silverpalace as pc_happyelements_silverpalace,
     hypergryph_arknights,
     hypergryph_endfield,
     kuro_cdn,
@@ -40,6 +42,7 @@ ANDROID_ADAPTERS = (
     kuro_pns_txcdn,
     perfectworld_webops,
     manjuu_syncstation,
+    happyelements_silverpalace,
 )
 PC_ADAPTERS = (
     hypergryph_arknights,
@@ -50,6 +53,7 @@ PC_ADAPTERS = (
     kuro_cdn,
     perfectworld_patcher,
     pc_manjuu_syncstation,
+    pc_happyelements_silverpalace,
 )
 
 

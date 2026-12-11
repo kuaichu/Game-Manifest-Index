@@ -40,6 +40,7 @@ class PCDiscoveryServiceTests(unittest.TestCase):
         "endfield": ("hypergryph", "endfield-pc"),
         "azurpromilia": ("manjuu", "azurpromilia-pc"),
         "hyg": ("mihoyo", "hyg-pc"),
+        "silverpalace": ("happyelements", "silverpalace-pc"),
     }
 
     @classmethod
@@ -110,7 +111,7 @@ class PCDiscoveryServiceTests(unittest.TestCase):
         return path
 
     def test_registry_includes_both_official_hypergryph_pc_collectors(self):
-        expected = {"hk4e", "hkrpg", "nap", "bh3", "wuwa", "tof", "p5x", "nte", "arknights", "endfield", "azurpromilia", "hyg"}
+        expected = {"hk4e", "hkrpg", "nap", "bh3", "wuwa", "tof", "p5x", "nte", "arknights", "endfield", "azurpromilia", "hyg", "silverpalace"}
         self.assertEqual(set(PC_DISCOVERERS), expected)
         for game_id, stages in PC_DISCOVERERS.items():
             names = [name for name, _ in stages]
@@ -127,7 +128,7 @@ class PCDiscoveryServiceTests(unittest.TestCase):
             for _, discoverer in stages:
                 self.assertNotIn("old", discoverer.__module__)
                 self.assertNotIn("legacy", discoverer.__module__)
-        self.assertEqual(discovery_task_count(list(PC_DISCOVERERS), "pc"), 12)
+        self.assertEqual(discovery_task_count(list(PC_DISCOVERERS), "pc"), 13)
 
     def test_hyg_collects_chunks_without_calling_empty_package_endpoint(self):
         from url_adapters.pc import mihoyo_chunk_manifests, mihoyo_game_packages

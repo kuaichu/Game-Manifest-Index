@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from backend.schema_v2 import artifact_id, validate_v2_record
 from url_adapters.android import (
-    hypergryph_launcher_latest, kuro_pns_manifest, kuro_wuwa_mc_manifest,
+    happyelements_silverpalace, hypergryph_launcher_latest, kuro_pns_manifest, kuro_wuwa_mc_manifest,
     manjuu_azurpromilia, mihoyo_bh2_download_page, mihoyo_bh3_download_porter,
     mihoyo_download_porter, perfectworld_webops,
 )
@@ -26,6 +26,7 @@ class DiscoveryServiceTests(unittest.TestCase):
             "p5x": perfectworld_webops.discover_v2, "nte": perfectworld_webops.discover_v2,
             "azurpromilia": manjuu_azurpromilia.discover_v2,
             "hyg": mihoyo_download_porter.discover_v2,
+            "silverpalace": happyelements_silverpalace.discover_v2,
         }
         self.assertEqual(set(DISCOVERERS), set(expected))
         for game_id, discoverer in expected.items():
@@ -33,7 +34,7 @@ class DiscoveryServiceTests(unittest.TestCase):
                 self.assertIs(DISCOVERERS[game_id], discoverer)
                 self.assertNotIn("old", discoverer.__module__)
                 self.assertNotIn("legacy", discoverer.__module__)
-        self.assertEqual(discovery_task_count(list(DISCOVERERS)), 14)
+        self.assertEqual(discovery_task_count(list(DISCOVERERS)), 15)
 
     @staticmethod
     def canonical_record(game_id="hk4e", version="2.0.0"):
