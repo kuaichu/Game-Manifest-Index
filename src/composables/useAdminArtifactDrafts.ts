@@ -216,5 +216,3 @@ export function useAdminArtifactDrafts(shell: AdminShell, deps: AdminArtifactDra
     forceExtractActiveArtifactName,
   };
 }
-
-export type AdminArtifactDraftsState = ReturnType<typeof useAdminArtifactDrafts>;

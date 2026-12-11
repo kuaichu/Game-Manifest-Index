@@ -13,24 +13,6 @@ const defaults: Record<string, string> = {
   resources: "运行时资源",
 };
 
-export function archiveSourceLabel(adapter: string | undefined, sourceKind?: unknown): string {
-  if (sourceKind === "legacy_migration") return "历史迁移/社区归档资源";
-  if (sourceKind === "official_launcher") {
-    if (adapter === "wuwa") return "鸣潮官方启动器索引";
-    if (adapter === "arknights") return "鹰角 PC 官方 API";
-  }
-  if (adapter === "arknights") return "鹰角 PC 官方 API";
-  if (adapter === "endfield") return "终末地资源接口 / 社区归档";
-  if (adapter === "wuwa") return "官方启动器";
-  if (adapter === "hoyo") return "HoYo 官方版本清单";
-  if (adapter === "patchersdk") return "PatcherSDK ResList";
-  if (adapter === "perfectworld_patcher") return "完美世界官方 PatcherSDK";
-  if (adapter === "nte") return "异环官方 ResList";
-  if (adapter === "android") return "官方安装包直链";
-  if (adapter === "resources") return "官方资源清单";
-  return "官方 CDN 清单";
-}
-
 export function deliveryLabel(artifact: Artifact): string {
   const mode = artifact.attributes?.delivery_mode;
   if (mode === "file_manifest") return artifact.kind === "patch" ? "更新资源清单" : "官方资源清单";

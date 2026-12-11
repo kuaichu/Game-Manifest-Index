@@ -48,9 +48,6 @@ def version_key(value: str) -> tuple[int, ...]:
     return numbers or (0,)
 
 
-_version_key = version_key
-
-
 def _availability(artifact: Mapping[str, Any]) -> bool | None:
     urls = artifact.get("urls")
     if not isinstance(urls, list) or not urls or not isinstance(urls[0], Mapping):
@@ -143,9 +140,6 @@ def index_entry(record: Mapping[str, Any], platform: str) -> dict[str, Any] | No
         "available": available,
         "size": size,
     }
-
-
-_entry = index_entry
 
 
 def _scan(directory: Path, vendor: str, game_id: str, platform: str) -> list[tuple[Mapping[str, Any], dict[str, Any]]]:

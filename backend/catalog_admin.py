@@ -9,7 +9,6 @@ from typing import Any, Mapping, Sequence
 
 from backend.catalog_registry import VENDORS
 from backend.fs_safety import (
-    SAFE_COMPONENT,
     atomic_write_text,
     domain_directory as fs_domain_directory,
     is_ordinary,
@@ -207,15 +206,6 @@ def save_config(root: Path, config: Mapping[str, Mapping[str, Mapping[str, Any]]
             atomic_write_text(path, raw)
 
 
-def configured_games(
-    root: Path,
-    *,
-    config: Mapping[str, Mapping[str, dict[str, Any]]] | None = None,
-) -> dict[str, dict[str, Any]]:
-    loaded = load_config(root) if config is None else config
-    return dict(loaded["games"])
-
-
 def configured_domains(
     root: Path,
     *,
@@ -352,7 +342,6 @@ def remove_empty_domain_directory(root: Path, domain: Mapping[str, Any]) -> None
 __all__ = [
     "CatalogConfigError",
     "configured_domains",
-    "configured_games",
     "configured_nondefault_pc_domains",
     "domain_directory",
     "ensure_domain_directory",

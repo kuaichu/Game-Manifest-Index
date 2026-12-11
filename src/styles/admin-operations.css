@@ -464,13 +464,6 @@
   flex: 1;
 }
 
-.terminal-heading .kicker-tag {
-  margin-bottom: 4px;
-  color: #7dd3fc;
-  font-size: 10px;
-  letter-spacing: 0.12em;
-}
-
 .terminal-heading h3 {
   margin: 0;
   color: #f1f5f9;

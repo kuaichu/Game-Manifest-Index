@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ArchiveDomain, Artifact, AvailabilityCurrent, VersionSummary } from "./types";
 import {
-  archiveSourceLabel,
   artifactKindForMode,
   availabilityStatesForMode,
   availableArchiveModes,
@@ -26,18 +25,6 @@ import {
   routeVersionLabel,
   versionSupportsMode,
 } from "./domain-presentation";
-
-describe("WuWa historical provenance presentation", () => {
-  it("labels the real 3.5.3 migration summary as archived community data", () => {
-    const summary = {
-      version: "3.5.3",
-      provenance: { source_kind: "legacy_migration" },
-    } as unknown as VersionSummary;
-    expect(archiveSourceLabel("wuwa", summary.provenance?.source_kind)).toBe("历史迁移/社区归档资源");
-    expect(archiveSourceLabel("wuwa", "official_launcher")).toBe("鸣潮官方启动器索引");
-    expect(archiveSourceLabel("nte")).toBe("异环官方 ResList");
-  });
-});
 
 describe("WuWa manifest delivery", () => {
   it("uses resource-list and direct delivery labels", () => {

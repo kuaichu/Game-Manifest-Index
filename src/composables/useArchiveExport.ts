@@ -125,7 +125,6 @@ export function useArchiveExport(options: ArchiveExportOptions) {
   }
 
   return {
-    exportUrlsCount,
     exportUrlsLabel,
     exportArtifacts,
   };

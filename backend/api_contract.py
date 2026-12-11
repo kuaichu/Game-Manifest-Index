@@ -25,13 +25,13 @@ from backend import catalog_admin
 from backend.activity_store import ActivityStore
 from backend.catalog_admin import CatalogConfigError
 from backend.catalog_registry import (
-    ARTIFACT_KINDS, AVAILABILITY_STATES, COMPARE_SCOPES, GAME_CATALOG, GAME_IDS,
-    LOCAL_OFFICIAL_HOSTS, PACKAGE_HOSTS_BY_GAME, PLATFORMS, TREE_KINDS, VENDORS,
+    ARTIFACT_KINDS, AVAILABILITY_STATES, COMPARE_SCOPES, GAME_CATALOG,
+    LOCAL_OFFICIAL_HOSTS, PACKAGE_HOSTS_BY_GAME, TREE_KINDS, VENDORS,
 )
 from backend.fs_safety import SAFE_COMPONENT, is_safe_component
 from backend.indexes import version_key
 from backend.inventory_loader import (
-    MAX_INDEX_BYTES, MAX_RECORD_BYTES, ApiFault, DomainData, InventorySnapshot,
+    ApiFault, DomainData, InventorySnapshot,
     fail, load_inventory, load_manifest_document, read_json_object, safe_manifest_target, snapshot_data_root,
 )
 from backend.manifest_readers import (
@@ -59,14 +59,7 @@ from backend.storage_locks import DATA_LOCK
 
 MAX_DOCUMENT_BYTES = 16 * 1024 * 1024
 
-_version_key = version_key
-_stable_id = stable_id
-_probe_checked_at = parse_probe_checked_at
 _utc_now = utc_now
-_file_metadata = file_metadata
-_public_artifact = public_artifact
-_summary = version_summary
-_domain_projection = domain_projection
 
 
 def _safe_component(value: str, *, not_found: bool = False) -> str:
@@ -122,9 +115,6 @@ class ApiContract:
             return catalog_admin.game_catalog(self.data_root, GAME_CATALOG)
         except CatalogConfigError as error:
             raise ApiFault(500, "corrupt_catalog_config", "目录配置损坏") from error
-
-    def _game_ids(self) -> tuple[str, ...]:
-        return tuple(game["id"] for game in self._catalog_games())
 
     def _catalog_domains(self) -> dict[str, dict[str, Any]]:
         try:

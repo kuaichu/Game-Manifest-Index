@@ -44,10 +44,6 @@ export interface ArchivePresentationMetaOptions {
 }
 
 export function useArchivePresentationMeta(options: ArchivePresentationMetaOptions) {
-  function modeLabel(item: ArchiveDomain | null | undefined, capability: string): string {
-    return domainModeLabel(item, capability);
-  }
-
   const displayGameName = computed(() => {
     const current = options.game.value;
     if (!current) return options.gameId.value;
@@ -68,7 +64,7 @@ export function useArchivePresentationMeta(options: ArchivePresentationMetaOptio
     if (options.domain.value?.adapter === "hoyo") return "HOYO PC 客户端";
     if (options.domain.value?.adapter === "android" || options.domain.value?.kind === "apk") return "Android 官方客户端";
     if (options.domain.value?.adapter === "wuwa") return "Wuwa files";
-    return modeLabel(options.domain.value, options.mode.value);
+    return domainModeLabel(options.domain.value, options.mode.value);
   });
 
   const panelTitle = computed(() => {
@@ -76,7 +72,7 @@ export function useArchivePresentationMeta(options: ArchivePresentationMetaOptio
     if (options.mode.value === "manifest") return "官方清单文件";
     if (options.mode.value === "archive") return `${options.selectedDisplayVersion.value} 归档信息`;
     if (options.mode.value === "legacy") return "候选线索";
-    return `${options.selectedDisplayVersion.value} ${modeLabel(options.domain.value, options.mode.value)}`;
+    return `${options.selectedDisplayVersion.value} ${domainModeLabel(options.domain.value, options.mode.value)}`;
   });
 
   const fileTimeMetadata = computed(() => {
@@ -244,7 +240,6 @@ export function useArchivePresentationMeta(options: ArchivePresentationMetaOptio
     displayGameName,
     panelEyebrow,
     panelTitle,
-    fileTimeMetadata,
     versionMetaSummary,
     syncTimeText,
     currentVersionApiUrl,
@@ -252,6 +247,5 @@ export function useArchivePresentationMeta(options: ArchivePresentationMetaOptio
     legacyArchiveUrl,
     leadClassificationLabel,
     leadActionAllowed,
-    modeLabel,
   };
 }

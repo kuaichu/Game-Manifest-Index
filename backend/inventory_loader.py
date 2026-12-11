@@ -134,9 +134,6 @@ def index_entry_matches(item: dict[str, Any], record: dict[str, Any] | None, pla
     return legacy != expected and item == legacy
 
 
-_index_entry_matches = index_entry_matches
-
-
 def load_catalog_config(data_root: Path) -> dict[str, dict[str, dict[str, Any]]]:
     try:
         return catalog_admin.load_config(data_root)

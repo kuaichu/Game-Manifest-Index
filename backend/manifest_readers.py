@@ -59,9 +59,6 @@ def retained_size(value: Any) -> int:
     return size(value)
 
 
-_retained_size = retained_size
-
-
 class ManifestError(Exception):
     """Base class with messages safe for the public HTTP boundary."""
 
@@ -489,9 +486,6 @@ def directory_page(
             "size": sum(item.get("size", 0) for item in ordered),
         },
     }
-
-
-_directory_page = directory_page
 
 
 def _local_files(document: Mapping[str, Any], base_urls: list[str]) -> list[dict[str, Any]]:

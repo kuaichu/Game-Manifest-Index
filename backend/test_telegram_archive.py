@@ -305,6 +305,7 @@ class TelegramArchiveTests(unittest.TestCase):
             "kuro": ("wuwa", "pns"),
             "perfectworld": ("nte", "tof", "p5x"),
             "manjuu": ("azurpromilia",),
+            "happyelements": ("silverpalace",),
         }
         game_vendors = {game: vendor for vendor, games in vendors.items() for game in games}
         updates, titles = [], []

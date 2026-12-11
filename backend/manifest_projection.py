@@ -551,7 +551,6 @@ def record_artifact_tree_entries(
 
 
 from backend.public_projection import (  # noqa: E402
-    artifact_availability,
     artifact_state,
     public_artifact,
     public_provenance,
@@ -561,7 +560,6 @@ from backend.public_projection import (  # noqa: E402
 
 __all__ = [
     "KURO_PACK_MANIFEST",
-    "artifact_availability",
     "artifact_compare_identity",
     "build_kuro_resource_packs",
     "chunk_summary",

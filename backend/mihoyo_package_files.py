@@ -30,7 +30,6 @@ from backend.manifest_readers import (
     ManifestError,
     ManifestNotFound,
     ManifestTimeout,
-    ManifestUpstream,
     directory_page,
     retained_size,
     strict_relative_posix,

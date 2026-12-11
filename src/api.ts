@@ -18,7 +18,6 @@ import type {
   Game,
   GameActivityEvent,
   LatestProbeTime,
-  ManualArtifactPayload,
   ManualVersionPayload,
   ProbeSchedule,
   ProbeSchedulerStatus,
