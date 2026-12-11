@@ -8,7 +8,7 @@ interface GameProvenance {
   name: string;
   subName: string;
   vendor: string;
-  vendorCategory: "mihoyo" | "kuro" | "hypergryph" | "perfectworld" | "manjuu";
+  vendorCategory: "mihoyo" | "kuro" | "hypergryph" | "perfectworld" | "manjuu" | "happyelements";
   apkSource?: {
     channel: string;
     description: string;
@@ -313,6 +313,30 @@ const GAME_PROVENANCE_LIST: GameProvenance[] = [
     historySource: "早期内测 Android 安装包与 PC 版本记录保留自官方接口既有归档。",
     officialHosts: ["syncstation.manjuu.com", "l2-syncstation.manjuu.com"],
   },
+  {
+    id: "silverpalace",
+    name: "白银之城",
+    subName: "Silver Palace",
+    vendor: "乐元素 (Happy Elements)",
+    vendorCategory: "happyelements",
+    apkSource: {
+      channel: "乐元素官网下载接口",
+      description: "直连白银之城官网下载跳转接口，自动获取最新国服 Android 安装包直链。",
+      endpointName: "hestore.happyelements.cn/api/he/download",
+    },
+    pcSource: {
+      channel: "乐元素官方 PC 启动器 V7 接口",
+      description: "直连乐元素 PC 启动器 getGameDataV7 接口，自动同步完整包分卷与散文件清单。",
+      upstreamProject: "官方版本接口",
+      upstreamUrl: "https://launch-server-ob.leyuansu.com/api/v2/launch/getGameDataV7",
+    },
+    officialHosts: [
+      "apksilvercdn.leyuansu.com",
+      "sppkgprod.happyelement.com.cn",
+      "sppkgob.leyuansu.com",
+      "sppkgob.happyelement.cn",
+    ],
+  },
 ];
 
 const VENDOR_FILTERS: { id: GameProvenance["vendorCategory"]; label: string }[] = [
@@ -321,6 +345,7 @@ const VENDOR_FILTERS: { id: GameProvenance["vendorCategory"]; label: string }[] 
   { id: "hypergryph", label: "鹰角网络" },
   { id: "perfectworld", label: "完美世界" },
   { id: "manjuu", label: "蛮啾网络" },
+  { id: "happyelements", label: "乐元素" },
 ];
 
 const filteredList = computed(() => {

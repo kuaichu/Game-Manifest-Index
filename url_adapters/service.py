@@ -10,6 +10,7 @@ from typing import Callable
 from backend.schema_v2 import validate_v2_record
 from backend.version_store import v2_record_path
 from url_adapters.android import (
+    happyelements_silverpalace,
     hypergryph_launcher_latest,
     kuro_pns_manifest,
     kuro_wuwa_mc_manifest,
@@ -20,6 +21,7 @@ from url_adapters.android import (
     perfectworld_webops,
 )
 from url_adapters.pc import (
+    happyelements_silverpalace as pc_happyelements_silverpalace,
     hypergryph_game_packages,
     kuro_manifests,
     manjuu_azurpromilia as pc_manjuu_azurpromilia,
@@ -50,6 +52,7 @@ DISCOVERERS: dict[str, Discoverer] = {
     "p5x": perfectworld_webops.discover_v2,
     "nte": perfectworld_webops.discover_v2,
     "azurpromilia": manjuu_azurpromilia.discover_v2,
+    "silverpalace": happyelements_silverpalace.discover_v2,
 }
 
 # PC registration is intentionally separate from the Android registry.  The
@@ -66,6 +69,7 @@ for _game_id in ("arknights", "endfield"):
     PC_DISCOVERERS[_game_id] = (("packages", hypergryph_game_packages.discover),)
 PC_DISCOVERERS["azurpromilia"] = (("packages", pc_manjuu_azurpromilia.discover),)
 PC_DISCOVERERS["hyg"] = (("chunks", mihoyo_chunk_manifests.discover),)
+PC_DISCOVERERS["silverpalace"] = (("packages", pc_happyelements_silverpalace.discover),)
 
 _PC_IDENTITIES = {
     "hk4e": ("mihoyo", "hk4e-pc"), "hkrpg": ("mihoyo", "hkrpg-pc"),
@@ -75,6 +79,7 @@ _PC_IDENTITIES = {
     "arknights": ("hypergryph", "arknights-pc"), "endfield": ("hypergryph", "endfield-pc"),
     "azurpromilia": ("manjuu", "azurpromilia-pc"),
     "hyg": ("mihoyo", "hyg-pc"),
+    "silverpalace": ("happyelements", "silverpalace-pc"),
 }
 
 

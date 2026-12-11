@@ -526,6 +526,11 @@ def _local_files(document: Mapping[str, Any], base_urls: list[str]) -> list[dict
             expected_object = f"{md5[0]}/{md5}.{size}"
             if object_path.lower() != expected_object:
                 raise ManifestCorrupt("Perfect World Manifest object 身份不匹配")
+        elif document.get("vendor") == "happyelements":
+            try:
+                object_path = strict_relative_posix(entry.get("object"))
+            except ManifestBadRequest as error:
+                raise ManifestCorrupt("Happy Elements Manifest object 路径无效") from error
         download = base_urls[0].rstrip("/") + "/" + quote(object_path, safe="/") if base_urls else None
         result.append(
             {

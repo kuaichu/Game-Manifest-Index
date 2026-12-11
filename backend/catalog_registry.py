@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 
-VENDORS: tuple[str, ...] = ("mihoyo", "hypergryph", "kuro", "perfectworld", "manjuu")
+VENDORS: tuple[str, ...] = ("mihoyo", "hypergryph", "kuro", "perfectworld", "manjuu", "happyelements")
 PLATFORMS: tuple[tuple[str, str], ...] = (("android", "android"), ("pc", "windows"))
 ARTIFACT_KINDS: frozenset[str] = frozenset({"apk", "package", "patch", "resource"})
 TREE_KINDS: frozenset[str] = ARTIFACT_KINDS | {"all", "file"}
@@ -25,6 +25,7 @@ GAME_CATALOG: tuple[tuple[str, str, str], ...] = (
     ("p5x", "女神异闻录：夜幕魅影", "Persona 5: The Phantom X"),
     ("azurpromilia", "蓝色星原：旅谣", "Azur Promilia"),
     ("hyg", "星布谷地", "Petit Planet"),
+    ("silverpalace", "白银之城", "Silver Palace"),
 )
 GAME_IDS: frozenset[str] = frozenset(item[0] for item in GAME_CATALOG)
 
@@ -44,6 +45,13 @@ LOCAL_OFFICIAL_HOSTS: dict[str, frozenset[str]] = {
         }
     ),
     "manjuu": frozenset({"syncstation.manjuu.com", "l2-syncstation.manjuu.com"}),
+    "happyelements": frozenset(
+        {
+            "sppkgprod.happyelement.com.cn",
+            "sppkgob.leyuansu.com",
+            "sppkgob.happyelement.cn",
+        }
+    ),
 }
 
 OFFICIAL_SOPHON_HOSTS: frozenset[str] = frozenset(

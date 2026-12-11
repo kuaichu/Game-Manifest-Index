@@ -7,6 +7,7 @@ const icon = (path: string) => new URL(`./assets/icons/${path}`, import.meta.url
 // APK URL is published by https://launcher.hypergryph.com/game/latest/GzD1CpaWgmSq1wew/1/1
 // Petit Planet: official HoYoPlay hyg_cn (ERYDdvf0w8) display icon.
 // https://launcher-webstatic.mihoyo.com/launcher-public/2026/08/10/d4007346c4d65fa3eafbadc399cbd438_5541275088734790296.png
+// Silver Palace: official 180px touch icon, https://silverpalace.leyuansu.com/apple-touch-icon.png
 export const gameIcons: Record<string, string> = {
   abc: icon("abc.jpg"), arknights: icon("arknights.png"),
   azurpromilia: icon("azurpromilia.jpg"), bh2: icon("bh2.jpg"),
@@ -15,5 +16,6 @@ export const gameIcons: Record<string, string> = {
   hyg: icon("hyg.png"),
   nap: icon("nap.png"), nte: icon("nte.png"),
   p5x: icon("p5x.jpg"), pns: icon("pns.png"),
+  silverpalace: icon("silverpalace.png"),
   tof: icon("tof.jpg"), wuwa: icon("wuwa.png"),
 };
