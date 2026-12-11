@@ -60,7 +60,7 @@ def discover_v2(
     if version is not None and version != discovered_version:
         raise AdapterError(f"指定版本与官方 APK 版本不一致：{discovered_version}")
     try:
-        status, headers, final_url, prefix = probe_url(url, timeout)
+        status, headers, _, prefix = probe_url(url, timeout)
     except ProbeError as err:
         raise AdapterError(f"无法读取官方 APK 元数据：{err}") from err
     size = content_size(status, headers)

@@ -19,10 +19,7 @@
   .search-box {
     width: 260px;
   }
-  .stats {
-    grid-template-columns: repeat(3, 1fr);
-  }
-            .chunk-summary {
+  .chunk-summary {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .resource-summary {
@@ -592,25 +589,7 @@
     color: #38bdf8 !important;
   }
 
-  /* 7. 数据来源与说明卡片 (移动端自适应垂直布局) */
-  .notice {
-    padding: 10px 12px;
-    margin: 6px 0 12px;
-    gap: 6px;
-    border-radius: 8px;
-  }
-
-  .notice strong {
-    font-size: 12.5px;
-  }
-
-        .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-    margin-bottom: 12px;
-  }
-
-        .remote-workspace {
+  .remote-workspace {
     padding: 8px;
     border-radius: 10px;
   }

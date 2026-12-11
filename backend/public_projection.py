@@ -37,9 +37,6 @@ def safe_public_url(value: Any, *, allow_query: bool = True, allow_http: bool = 
     return value
 
 
-_safe_public_url = safe_public_url
-
-
 def public_provenance(value: Any) -> dict[str, Any]:
     if not isinstance(value, dict):
         return {}
@@ -52,9 +49,6 @@ def public_provenance(value: Any) -> dict[str, Any]:
     if source_url:
         result["source_url"] = source_url
     return result
-
-
-_public_provenance = public_provenance
 
 
 def primary_artifact(record: dict[str, Any]) -> dict[str, Any] | None:
@@ -78,9 +72,6 @@ def primary_artifact(record: dict[str, Any]) -> dict[str, Any] | None:
     if selected is None:
         fail(500, "record_projection_failed", "版本记录缺少可公开资源")
     return selected
-
-
-_primary_artifact = primary_artifact
 
 
 def utc_now() -> datetime:
@@ -145,9 +136,6 @@ def public_current(current: Any, *, rotation_eligible: bool = True) -> dict[str,
     }
 
 
-_public_current = public_current
-
-
 def scheduled_probe_indices(record: dict[str, Any]) -> set[tuple[int, int]] | None:
     if not record:
         return None
@@ -158,9 +146,6 @@ def scheduled_probe_indices(record: dict[str, Any]) -> set[tuple[int, int]] | No
         for artifact_index, url_index, _artifact, candidate in scheduled_probe_candidates(record)
         if candidate.get("source_kind") in {"official", "legacy"}
     }
-
-
-_scheduled_probe_indices = scheduled_probe_indices
 
 
 def artifact_state(artifact: dict[str, Any]) -> str:
@@ -190,9 +175,6 @@ def artifact_state(artifact: dict[str, Any]) -> str:
     if states and all(state == "unavailable" for state in states):
         return "unavailable"
     return "unknown"
-
-
-_artifact_state = artifact_state
 
 
 def artifact_availability(
@@ -246,9 +228,6 @@ def artifact_availability(
         if reason not in reasons:
             reasons.append(reason)
     return {"state": state, "reason": "；".join(reasons) or "未取得有效文件证据"}
-
-
-_artifact_availability = artifact_availability
 
 
 def public_artifact(
@@ -312,9 +291,6 @@ def public_artifact(
             artifact, scheduled_indices=scheduled_indices, artifact_index=artifact_index,
         ),
     }
-
-
-_public_artifact = public_artifact
 
 
 def public_version(record: dict[str, Any]) -> dict[str, Any]:
@@ -387,9 +363,6 @@ def public_version(record: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-_public_version = public_version
-
-
 def version_summary(record: dict[str, Any]) -> dict[str, Any]:
     scheduled_indices = scheduled_probe_indices(record)
     artifacts = [
@@ -459,9 +432,6 @@ def version_summary(record: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-_summary = version_summary
-
-
 def domain_adapter(domain: DomainData) -> str:
     if domain.domain_id == "endfield-resources":
         return "endfield-resources"
@@ -484,9 +454,6 @@ def domain_adapter(domain: DomainData) -> str:
     if any("HoYoPlay" in name or "Sophon" in name for name in source_names):
         return "hoyo"
     return "generic"
-
-
-_domain_adapter = domain_adapter
 
 
 def domain_projection(domain: DomainData, sort_order: int) -> dict[str, Any]:
@@ -584,8 +551,6 @@ def domain_projection(domain: DomainData, sort_order: int) -> dict[str, Any]:
     }
 
 
-_domain_projection = domain_projection
-
 from backend.manifest_projection import (  # noqa: E402
     KURO_PACK_MANIFEST,
     artifact_compare_identity,
@@ -607,14 +572,6 @@ from backend.manifest_projection import (  # noqa: E402
     tree_artifact,
     validate_chunk_document,
 )
-
-_kuro_pack_name = kuro_pack_name
-_kuro_pack_index_url = kuro_pack_index_url
-_kuro_common_pack = kuro_common_pack
-_file_artifacts = file_artifacts
-_file_metadata = file_metadata
-_nte_manifest_modified_at = nte_manifest_modified_at
-_compare_artifact = compare_artifact
 
 __all__ = [
     "KURO_PACK_MANIFEST", "artifact_availability", "artifact_compare_identity", "artifact_state",

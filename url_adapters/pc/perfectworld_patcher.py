@@ -530,7 +530,6 @@ def _validate_collection(collection: Collection) -> None:
 def organize(collection: Collection) -> dict[str, Any]:
     _validate_collection(collection)
     try:
-        document = _document(collection)
         artifact = {
             "kind": "package", "component": "game", "package_type": "full", "delivery_mode": "file_manifest",
             "name": "ResList.bin.zip",

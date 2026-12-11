@@ -258,5 +258,3 @@ export function useAdminVersionCreate(shell: AdminShell, deps: AdminVersionCreat
     resetCreateDraft,
   };
 }
-
-export type AdminVersionCreateState = ReturnType<typeof useAdminVersionCreate>;

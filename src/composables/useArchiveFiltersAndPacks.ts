@@ -198,8 +198,6 @@ export function useArchiveFiltersAndPacks(options: ArchiveFiltersAndPacksOptions
 
   return {
     selectedPack,
-    resourcePacksByContext,
-    remoteManifestSize,
     isWuwaFilesMode,
     wuwaManifestSize,
     activeResourcePacks,
@@ -211,12 +209,9 @@ export function useArchiveFiltersAndPacks(options: ArchiveFiltersAndPacksOptions
     wuwaBaseUrl,
     selectedCategory,
     selectedChunkFilter,
-    formatCategoryLabel,
-    artifactCategory,
     categoryFilters,
     chunkFilterOptions,
     displayedArtifacts,
-    chunkArtifactMatchesFilter,
     footerProbeArtifacts,
     resetFilters,
   };

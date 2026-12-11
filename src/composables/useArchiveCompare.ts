@@ -89,7 +89,6 @@ export function useArchiveCompare(options: ArchiveCompareOptions) {
     compareBaseOptions,
     compareDomains,
     compareBaseVersion,
-    compareBaseSummary,
     compareBaseDisplayVersion,
     compareScope,
     switchCompareDomain,
